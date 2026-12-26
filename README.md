@@ -5,7 +5,7 @@
 
 A deterministic **Traffic Distribution System (TDS)** for paid-traffic ingress, A/B destinations and conditional redirects. Open IP, network and crawler datasets supply local request features; explicit project rules select a destination. Scanner protection is included by default. Run the Node.js redirect service or embed the TypeScript decision core.
 
-**Version 1.2.0 uses no Jev, LLM, model providers or API keys.** Identical policy, data snapshot, request observations and evaluation time produce identical decisions. Deterministic matching does not make upstream labels, User-Agent claims or inferred locations infallible.
+**The engine runs independently of Radixing Hosted, without a Radixing account, API key or model provider.** Identical policy, data snapshot, request observations and evaluation time produce identical decisions. Upstream labels, User-Agent claims and inferred locations can still be inaccurate.
 
 ## Use cases
 
@@ -82,12 +82,12 @@ Network and bot labels never block traffic automatically. Sensitive exposure tar
 
 ## Run
 
-Requires Node.js 22 or later.
+Requires Node.js 22 or later. The initial sync downloads the configured [public datasets](docs/data-sources.md) into the local data directory. Keep this directory on persistent storage when running the standalone service.
 
 ```sh
 git clone https://github.com/imphillip/radixing-traffic-engine.git
 cd radixing-traffic-engine
-git checkout v1.2.0
+git checkout v1.2.1
 npm ci
 npm run data:sync
 npm start -- --policy examples/policy.json --data .tds-data
@@ -100,6 +100,8 @@ curl -I -H 'Host: go.example.com' http://127.0.0.1:8787/
 ```
 
 On startup the service loads a verified snapshot, or downloads one if no snapshot exists. It refreshes all configured sources every 24 hours and reloads externally updated or rolled-back snapshots every minute. Sources older than seven days are excluded from enrichment. Change these limits with `--refresh-hours` and `--max-age-hours`.
+
+If the initial sync times out, rerun `npm run data:sync` once the upstream is reachable. A failed refresh keeps the last verified snapshot.
 
 ```sh
 # Optional country lookup; read the attribution requirements first.
@@ -114,11 +116,13 @@ Country mode must be used consistently for sync and serve. With country mode, th
 
 ## Embed
 
-The package is distributed through GitHub and release assets, not the npm registry. Pin a tag or a full commit for production builds.
+Install the prebuilt package from [GitHub Releases](https://github.com/imphillip/radixing-traffic-engine/releases). npm fetches its runtime dependencies from the public npm registry.
 
 ```sh
-npm install git+https://github.com/imphillip/radixing-traffic-engine.git#v1.2.0
+npm install https://github.com/imphillip/radixing-traffic-engine/releases/download/v1.2.1/radixing-traffic-engine-1.2.1.tgz
 ```
+
+To build from source during installation, use the Git URL pinned to a release tag or commit, for example `npm install git+https://github.com/imphillip/radixing-traffic-engine.git#v1.2.1`.
 
 ```ts
 import { createTds } from "@radixing/traffic-engine";

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { defaultSources, countrySource, syncFeatureData, rollbackFeatureData, startTdsServer } from "./node.js";
 
@@ -19,7 +20,11 @@ function number(value: string, name: string, min: number, max: number): number {
 }
 async function main() {
   if (values.help || !positionals.length) {
-    console.log("Radixing TDS 1.1.0\nCommands: sync, serve, rollback\nOptions: --data DIR --policy FILE --host ADDRESS --port PORT --refresh-hours HOURS --max-age-hours HOURS --country --snapshot SHA256 --trusted-proxy PEER --client-ip-header HEADER --max-tracked-sources COUNT --no-sensitive-path-protection --no-path-enumeration-protection\nScanner protection is enabled by default. Country data is opt-in and requires DB-IP attribution. No model or API keys are used.");
+    const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    console.log(`Radixing TDS ${version}
+Commands: sync, serve, rollback
+Options: --data DIR --policy FILE --host ADDRESS --port PORT --refresh-hours HOURS --max-age-hours HOURS --country --snapshot SHA256 --trusted-proxy PEER --client-ip-header HEADER --max-tracked-sources COUNT --no-sensitive-path-protection --no-path-enumeration-protection
+Scanner protection is enabled by default. Country data is opt-in and requires DB-IP attribution. No model or API keys are used.`);
     return;
   }
   if (positionals.length !== 1) throw new Error("Expected one command");
